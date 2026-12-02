@@ -7,11 +7,13 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
     steps:
     - uses: actions/checkout@v7
@@ -34,10 +36,12 @@ jobs:
     - run: npm test -- --coverage
     - run: npm run build
 
+    - uses: SonarSource/sonarqube-auth-action@v1
+      if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+
     - uses: SonarSource/sonarqube-scan-action@v8
-      if: env.SONAR_TOKEN != null
+      if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        SONAR_TOKEN: ${{ env.SONAR_TOKEN }}
       with:
         args: -Dsonar.projectVersion=${{steps.package_json.outputs.version}}

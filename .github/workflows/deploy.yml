@@ -9,6 +9,9 @@ on:
     - master
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build-deploy:
     runs-on: ubuntu-latest

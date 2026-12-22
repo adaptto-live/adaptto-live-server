@@ -6,7 +6,7 @@ import log from '../util/log'
 import { qaEntryAnsweredToServerObject, qaEntryLikeToServerObject, qaEntryToServerObject, uuidString } from '../repository/validation.schema'
 import isInputValid from '../util/isInputValid'
 import { v4 as uuidv4 } from 'uuid'
-import { MongoError } from 'mongodb'
+import { mongo } from 'mongoose'
 
 export async function handleTalkRoomQAEntries(socket : Socket<ClientToServerEvents,ServerToClientEvents,InterServerEvents,SocketData>) {
   const { userid, username, admin, qaadmin } = socket.data
@@ -48,7 +48,7 @@ export async function handleTalkRoomQAEntries(socket : Socket<ClientToServerEven
       socket.in(talkId).emit('qaEntries', [{id, date, userid, username: qaEntryUsername, text, entryIndex, replyTo, highlight, answered, likeUserIds: []}])
     }
     catch (error) {
-      if ((error instanceof MongoError) && error.code === 11000) {
+      if ((error instanceof mongo.MongoError) && error.code === 11000) {
         log.debug(`User ${username} tried to create Q&A entry in ${talkId}, but entryIndex is a duplicate: ${entryIndex}; try again...`)
         handleNew(newQaEntry, callback, retryCount + 1)
         return

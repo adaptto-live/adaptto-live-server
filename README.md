@@ -11,8 +11,8 @@ Technology Stack:
 * Uses Mongoose to access MongoDB database
 
 Dependencies:
-* Node 18 or higher
-* Requires MongoDB server
+* Node 24
+* Requires MongoDB server 4.4 or higher (Azure Cosmos DB for MongoDB: server version 5.0 or higher)
 
 
 ## Project Setup

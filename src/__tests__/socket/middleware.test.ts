@@ -3,7 +3,7 @@ import mongoose from 'mongoose'
 import { v4 as uuidv4 } from 'uuid'
 import { middleware } from '../../socket/middleware'
 import { LoginCodeModel, UserModel } from '../../repository/mongodb.schema'
-import { ExtendedError } from 'socket.io/dist/namespace'
+import { ExtendedError } from 'socket.io'
 import { SocketData } from '../../socket/socket.server.types'
 
 describe('Socket Middleware Authentication', () => {

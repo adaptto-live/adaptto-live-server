@@ -11,7 +11,7 @@ Technology Stack:
 * Uses Mongoose to access MongoDB database
 
 Dependencies:
-* Node 18 or higher
+* Node 20.19 or higher
 * Requires MongoDB server
 
 

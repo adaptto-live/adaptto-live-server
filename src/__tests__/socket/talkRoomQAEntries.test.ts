@@ -131,6 +131,36 @@ describe('Talk Room QA Entries Handler', () => {
     ])
   })
 
+  test('should retry a duplicate entry index reported by Mongoose', async () => {
+    const mockSocket = createMockSocket()
+    const entryId = uuidv4()
+    const create = jest.spyOn(QAEntryModel, 'create').mockRejectedValueOnce(
+      new mongoose.mongo.MongoServerError({ message: 'duplicate key', code: 11000 })
+    )
+
+    try {
+      const callback = jest.fn()
+      await new Promise<void>((resolve) => {
+        mockSocket.on.mockImplementation((event: string, handler: (...args: any[]) => void) => {
+          if (event === 'qaEntry') {
+            handler({ id: entryId, talkId: 'test-talk', text: 'Question', anonymous: false },
+              (...args: unknown[]) => {
+                callback(...args)
+                resolve()
+              })
+          }
+        })
+        void handleTalkRoomQAEntries(mockSocket as any)
+      })
+
+      expect(create).toHaveBeenCalledTimes(2)
+      expect(callback).toHaveBeenCalledWith({ success: true }, 1)
+      expect(await QAEntryModel.findById(entryId)).not.toBeNull()
+    } finally {
+      create.mockRestore()
+    }
+  })
+
   // Test case 4: Should create an anonymous QA entry
   test('should create an anonymous QA entry', async () => {
     // Arrange

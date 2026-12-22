@@ -59,7 +59,8 @@ io.on('connection', async (socket) => {
 
 async function run() {
   await mongoose.connect(process.env.APPSETTING_DATABASE_URL ?? '')
-  log.info(`Connected to ${process.env.APPSETTING_DATABASE_URL}`)
+  // do not log the connection string, it contains credentials
+  log.info(`Connected to database ${mongoose.connection.name} on ${mongoose.connection.host}`)
 
   server.listen(process.env.PORT, () => {
     log.info(`Running at localhost:${process.env.PORT}`)
